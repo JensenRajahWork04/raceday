@@ -1,0 +1,60 @@
+@model DashboardPage
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="h3 mb-3">Organiser dashboard</h1>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="rd-stat"><div class="rd-stat-number">@Model.TotalEvents</div><div>Events created</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="rd-stat"><div class="rd-stat-number">@Model.UpcomingEvents</div><div>Upcoming events</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="rd-stat"><div class="rd-stat-number">@Model.TotalEnrolments</div><div>Total enrolments</div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="rd-stat">
+                <div class="rd-stat-number">@(Model.NextEventDate?.ToString("d MMM") ?? "-")</div>
+                <div>Next event</div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="alert alert-secondary">
+            You have not created any events yet. <a asp-action="NewEvent">Create your first event</a>.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive rd-card bg-white">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Event</th><th>Date</th><th class="text-center">Enrolments</th><th class="text-center">Pending</th><th class="text-center">Confirmed</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td>@r.Event.Name</td>
+                            <td>@r.Event.EventDate.ToString("ddd, d MMM yyyy")</td>
+                            <td class="text-center"><strong>@r.Total</strong></td>
+                            <td class="text-center"><span class="status-pending">@r.Pending</span></td>
+                            <td class="text-center"><span class="status-confirmed">@r.Confirmed</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

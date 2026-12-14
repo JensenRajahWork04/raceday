@@ -1,0 +1,59 @@
+@model ResultsPage
+@{
+    ViewData["Title"] = "Results entry";
+    var confirmedCount = Model.Rows.Count;
+}
+
+<h1 class="h3 mb-3">Results entry</h1>
+
+<partial name="_EventPicker" model="Model.Picker" />
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+else if (Model.Picker.SelectedEventId != null)
+{
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="alert alert-secondary">No confirmed participants yet. Confirm enrolments first, then capture results here.</div>
+    }
+    else
+    {
+        <p class="text-muted">Enter finish times as <strong>h:mm:ss</strong> or <strong>mm:ss</strong>. Saving a row that already has a result corrects it.</p>
+        <div class="table-responsive rd-card bg-white">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Participant</th><th>Category</th><th>Finish time</th><th>Position</th><th>Finishers</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var formId = "result-" + row.Enrolment.EnrolmentId;
+                        <tr>
+                            <td>
+                                @row.Enrolment.ParticipantName
+                                @* The form sits in a cell and the inputs point at it with the form attribute, because a form cannot wrap table cells. *@
+                                <form id="@formId" asp-action="SaveResult" method="post">
+                                    <input type="hidden" name="eventId" value="@Model.Picker.SelectedEventId" />
+                                    <input type="hidden" name="enrolmentId" value="@row.Enrolment.EnrolmentId" />
+                                    <input type="hidden" name="resultId" value="@(row.Result?.ResultId)" />
+                                </form>
+                            </td>
+                            <td>@row.Enrolment.CategoryName</td>
+                            <td>
+                                <input form="@formId" name="finishTime" class="form-control form-control-sm" placeholder="1:05:32"
+                                       value="@(row.Result != null ? Format.Time(row.Result.FinishTimeSeconds) : "")" required />
+                            </td>
+                            <td><input form="@formId" name="finishPosition" type="number" min="1" class="form-control form-control-sm" value="@(row.Result?.FinishPosition)" required /></td>
+                            <td><input form="@formId" name="totalFinishers" type="number" min="1" class="form-control form-control-sm" value="@(row.Result?.TotalFinishers ?? confirmedCount)" required /></td>
+                            <td class="text-end">
+                                <button form="@formId" type="submit" class="btn btn-rd btn-sm">@(row.Result == null ? "Save" : "Update")</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

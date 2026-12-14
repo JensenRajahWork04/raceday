@@ -1,0 +1,60 @@
+@model ProfilePage
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<h1 class="h3 mb-3">My profile</h1>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card rd-card text-center">
+            <div class="card-body">
+                @if (Model.PictureUrl != null)
+                {
+                    <img src="@Model.PictureUrl" class="rd-avatar mb-3" alt="Profile picture" />
+                }
+                else
+                {
+                    <div class="rd-avatar rd-banner-fallback mb-3 mx-auto"></div>
+                }
+                <form asp-action="UploadPicture" method="post" enctype="multipart/form-data">
+                    <input type="file" name="file" accept="image/*" class="form-control form-control-sm mb-2" />
+                    <button type="submit" class="btn btn-rd btn-sm w-100">Upload picture</button>
+                </form>
+                <p class="text-muted small mt-2 mb-0">JPG, PNG or WEBP, up to 2 MB.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card rd-card">
+            <div class="card-body p-4">
+                <form asp-action="UpdateProfile" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" value="@Model.Email" disabled />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.FullName" class="form-label"></label>
+                        <input asp-for="Form.FullName" class="form-control" />
+                        <span asp-validation-for="Form.FullName" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.PhoneNumber" class="form-label"></label>
+                            <input asp-for="Form.PhoneNumber" class="form-control" />
+                            <span asp-validation-for="Form.PhoneNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.DateOfBirth" class="form-label"></label>
+                            <input asp-for="Form.DateOfBirth" type="date" class="form-control" />
+                            <span asp-validation-for="Form.DateOfBirth" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-rd">Save changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

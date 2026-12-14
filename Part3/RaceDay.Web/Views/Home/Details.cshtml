@@ -1,0 +1,78 @@
+@model EventDetail
+@inject ApiClient Api
+@{
+    ViewData["Title"] = Model.Name;
+    var role = Context.Session.GetString(SessionKeys.Role);
+    var banner = Api.PublicUrl(Model.BannerImageUrl);
+}
+
+<a asp-action="Index" class="text-decoration-none">&larr; All events</a>
+
+<div class="row mt-3 g-4">
+    <div class="col-lg-7">
+        @if (banner != null)
+        {
+            <img src="@banner" class="rd-detail-img mb-3" alt="@Model.Name banner" />
+        }
+        else
+        {
+            <div class="rd-detail-img rd-banner-fallback mb-3"></div>
+        }
+        <span class="badge rd-type">@Model.EventTypeName</span>
+        <h1 class="h3 mt-2">@Model.Name</h1>
+        <p class="text-muted">@Model.EventDate.ToString("dddd, d MMMM yyyy HH:mm") - @Model.Location - @Model.DistanceKm km</p>
+        <p>@Model.Description</p>
+        <p class="text-muted">Organised by @Model.OrganiserName</p>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card rd-card">
+            <div class="card-body">
+                <h2 class="h5">Categories</h2>
+                @if (Model.Categories.Count == 0)
+                {
+                    <p class="text-muted mb-0">No categories have been added yet.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var c in Model.Categories)
+                        {
+                            <li class="list-group-item px-0">
+                                <strong>@c.Name</strong>
+                                <span class="text-muted">
+                                    @if (c.MinAge != null || c.MaxAge != null)
+                                    {
+                                        <text>Ages @(c.MinAge?.ToString() ?? "any") to @(c.MaxAge?.ToString() ?? "any")</text>
+                                    }
+                                    @if (c.DistanceKm != null)
+                                    {
+                                        <text> - @c.DistanceKm km</text>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+
+                    @if (role == Roles.Participant)
+                    {
+                        <form asp-controller="Participant" asp-action="Enrol" method="post">
+                            <input type="hidden" name="eventId" value="@Model.EventId" />
+                            <select name="categoryId" class="form-select mb-2">
+                                @foreach (var c in Model.Categories)
+                                {
+                                    <option value="@c.CategoryId">@c.Name</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-rd w-100">Enter event</button>
+                        </form>
+                    }
+                    else if (role == null)
+                    {
+                        <a class="btn btn-rd w-100" asp-controller="Account" asp-action="Login">Log in to enter</a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

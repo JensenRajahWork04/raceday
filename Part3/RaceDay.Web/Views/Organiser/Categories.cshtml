@@ -1,0 +1,84 @@
+@model CategoriesPage
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<h1 class="h3 mb-3">Categories</h1>
+
+<partial name="_EventPicker" model="Model.Picker" />
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+
+@if (Model.Picker.SelectedEventId != null)
+{
+    @if (Model.Categories.Count == 0)
+    {
+        <div class="alert alert-secondary">This event has no categories yet. Add one below so participants can enter.</div>
+    }
+    else
+    {
+        <div class="table-responsive rd-card bg-white mb-4">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Name</th><th>Ages</th><th>Distance</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <tr>
+                            <td>@c.Name</td>
+                            <td>@(c.MinAge?.ToString() ?? "any") to @(c.MaxAge?.ToString() ?? "any")</td>
+                            <td>@(c.DistanceKm != null ? c.DistanceKm + " km" : "-")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-outline-secondary btn-sm" asp-action="EditCategory" asp-route-eventId="@Model.Picker.SelectedEventId" asp-route-id="@c.CategoryId">Edit</a>
+                                <form asp-action="DeleteCategory" method="post" class="d-inline" onsubmit="return confirm('Remove this category?');">
+                                    <input type="hidden" name="id" value="@c.CategoryId" />
+                                    <input type="hidden" name="eventId" value="@Model.Picker.SelectedEventId" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="card rd-card">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">Add a category</h2>
+            <form asp-action="AddCategory" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                <input type="hidden" asp-for="Form.EventId" />
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Form.Name" class="form-label"></label>
+                        <input asp-for="Form.Name" class="form-control" placeholder="e.g. 10 km Open" />
+                        <span asp-validation-for="Form.Name" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label asp-for="Form.MinAge" class="form-label"></label>
+                        <input asp-for="Form.MinAge" type="number" class="form-control" />
+                        <span asp-validation-for="Form.MinAge" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label asp-for="Form.MaxAge" class="form-label"></label>
+                        <input asp-for="Form.MaxAge" type="number" class="form-control" />
+                        <span asp-validation-for="Form.MaxAge" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label asp-for="Form.DistanceKm" class="form-label"></label>
+                        <input asp-for="Form.DistanceKm" type="number" step="0.1" class="form-control" />
+                        <span asp-validation-for="Form.DistanceKm" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2 mb-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-rd w-100">Add</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+}

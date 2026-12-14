@@ -1,0 +1,54 @@
+@model EnrolmentsPage
+@{
+    ViewData["Title"] = "Enrolments";
+}
+
+<h1 class="h3 mb-3">Enrolments</h1>
+
+<partial name="_EventPicker" model="Model.Picker" />
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+else if (Model.Picker.SelectedEventId != null)
+{
+    @if (Model.Items.Count == 0)
+    {
+        <div class="alert alert-secondary">Nobody has entered this event yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive rd-card bg-white">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr><th>Participant</th><th>Category</th><th>Entered</th><th>Status</th><th>Change status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Items)
+                    {
+                        <tr>
+                            <td>@e.ParticipantName</td>
+                            <td>@e.CategoryName</td>
+                            <td>@e.EnrolmentDate.ToString("d MMM yyyy")</td>
+                            <td><span class="@Format.StatusClass(e.Status)">@e.Status</span></td>
+                            <td>
+                                <form asp-action="SetEnrolmentStatus" method="post" class="d-flex gap-2">
+                                    <input type="hidden" name="id" value="@e.EnrolmentId" />
+                                    <input type="hidden" name="eventId" value="@Model.Picker.SelectedEventId" />
+                                    <select name="status" class="form-select form-select-sm" aria-label="Status">
+                                        @foreach (var s in new[] { "Pending", "Confirmed", "Cancelled" })
+                                        {
+                                            <option value="@s" selected="@(e.Status == s)">@s</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

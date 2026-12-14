@@ -1,0 +1,42 @@
+name: Validate, Build and Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Required Files Exist
+        run: |
+          test -f "docs/RaceDay_Database_Script.sql" || { echo "Error: SQL script missing from docs/"; exit 1; }
+          test -f "docs/RaceDay_API_Endpoint_Plan.pdf" || { echo "Error: API Endpoint Plan PDF missing from docs/"; exit 1; }
+          test -f "docs/RaceDay_ERD.png" || { echo "Error: ERD image missing from docs/"; exit 1; }
+          test -f "README.md" || { echo "Error: README.md missing"; exit 1; }
+          echo "All required files present."
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Part2/RaceDay/RaceDay.slnx
+
+      - name: Build
+        run: dotnet build Part2/RaceDay/RaceDay.slnx --no-restore --configuration Release
+
+      - name: Run unit tests
+        run: dotnet test Part2/RaceDay/RaceDay.slnx --no-build --configuration Release --verbosity normal
+        
+      - name: Build Part 3 MVC
+        run: dotnet build Part3/RaceDay.Web/RaceDay.Web.csproj --configuration Release
+
+      - name: Build Part 3 Docker image
+        run: docker build -t raceday-web Part3/RaceDay.Web
+      

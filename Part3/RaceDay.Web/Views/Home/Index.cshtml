@@ -1,0 +1,68 @@
+@model EventListViewModel
+@inject ApiClient Api
+@{
+    ViewData["Title"] = "Upcoming events";
+}
+
+<div class="rd-hero mb-4">
+    <h1>Find your next race</h1>
+    <p>Runs, walks and cycle events across South Africa.</p>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <select name="eventTypeId" class="form-select">
+            <option value="">All event types</option>
+            @foreach (var type in Model.EventTypes)
+            {
+                <option value="@type.EventTypeId" selected="@(Model.EventTypeId == type.EventTypeId)">@type.TypeName</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <input name="location" value="@Model.Location" class="form-control" placeholder="Location" />
+    </div>
+    <div class="col-md-3">
+        <input name="date" type="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" class="form-control" />
+    </div>
+    <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-rd">Filter</button>
+    </div>
+</form>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger">@Model.Error</div>
+}
+else if (Model.Events.Count == 0)
+{
+    <div class="alert alert-secondary">No upcoming events match your filters.</div>
+}
+
+<div class="row g-4">
+    @foreach (var e in Model.Events)
+    {
+        var banner = Api.PublicUrl(e.BannerImageUrl);
+        <div class="col-md-6 col-lg-4">
+            <div class="card rd-card h-100">
+                @if (banner != null)
+                {
+                    <img src="@banner" class="rd-card-img" alt="@e.Name banner" />
+                }
+                else
+                {
+                    <div class="rd-card-img rd-banner-fallback"></div>
+                }
+                <div class="card-body">
+                    <span class="badge rd-type">@e.EventTypeName</span>
+                    <h2 class="h5 mt-2">@e.Name</h2>
+                    <p class="mb-1 text-muted">@e.EventDate.ToString("ddd, d MMM yyyy HH:mm")</p>
+                    <p class="mb-1">@e.Location - @e.DistanceKm km</p>
+                </div>
+                <div class="card-footer bg-transparent border-0 pb-3">
+                    <a class="btn btn-rd w-100" asp-action="Details" asp-route-id="@e.EventId">View details</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

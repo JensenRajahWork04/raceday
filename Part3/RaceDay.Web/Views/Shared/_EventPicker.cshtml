@@ -1,0 +1,25 @@
+@model EventPickerModel
+
+@if (Model.Events.Count == 0)
+{
+    <div class="alert alert-secondary">
+        You have not created any events yet.
+        <a asp-controller="Organiser" asp-action="NewEvent">Create your first event</a>.
+    </div>
+}
+else
+{
+    <form method="get" asp-controller="Organiser" asp-action="@Model.Action" class="row g-2 mb-4">
+        <div class="col-md-8">
+            <select name="eventId" class="form-select" onchange="this.form.submit()" aria-label="Choose an event">
+                @foreach (var e in Model.Events)
+                {
+                    <option value="@e.EventId" selected="@(Model.SelectedEventId == e.EventId)">@e.Name - @e.EventDate.ToString("d MMM yyyy")</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-rd">Show</button>
+        </div>
+    </form>
+}

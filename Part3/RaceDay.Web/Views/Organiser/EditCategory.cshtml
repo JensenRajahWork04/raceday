@@ -1,0 +1,43 @@
+@model CategoryForm
+@{
+    ViewData["Title"] = "Edit category";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card rd-card">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Edit category</h1>
+                <form asp-action="SaveCategory" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <input type="hidden" asp-for="CategoryId" />
+                    <input type="hidden" asp-for="EventId" />
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MinAge" class="form-label"></label>
+                            <input asp-for="MinAge" type="number" class="form-control" />
+                            <span asp-validation-for="MinAge" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MaxAge" class="form-label"></label>
+                            <input asp-for="MaxAge" type="number" class="form-control" />
+                            <span asp-validation-for="MaxAge" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DistanceKm" class="form-label"></label>
+                            <input asp-for="DistanceKm" type="number" step="0.1" class="form-control" />
+                            <span asp-validation-for="DistanceKm" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-rd">Save changes</button>
+                    <a class="btn btn-outline-secondary" asp-action="Categories" asp-route-eventId="@Model.EventId">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
